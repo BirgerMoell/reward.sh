@@ -42,7 +42,19 @@ def build_site() -> None:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(PROJECT_NAME)}</title>
+  <title>{html.escape(PROJECT_NAME)} — natural-reward cluster &amp; kernel rl environments</title>
+  <meta name="description" content="{html.escape(PROJECT_TAGLINE)} ({len(packs)} packs, {total_families} families, {total_exported:,} tasks on naiss-se)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{html.escape(PROJECT_NAME)}" />
+  <meta property="og:description" content="{html.escape(PROJECT_TAGLINE)}" />
+  <meta property="og:url" content="https://birgermoell.github.io/reward.sh/" />
+  <meta property="og:image" content="https://birgermoell.github.io/reward.sh/social-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{html.escape(PROJECT_NAME)}" />
+  <meta name="twitter:description" content="{html.escape(PROJECT_TAGLINE)}" />
+  <meta name="twitter:image" content="https://birgermoell.github.io/reward.sh/social-preview.png" />
   <style>
     body {{
       max-width: 820px;
