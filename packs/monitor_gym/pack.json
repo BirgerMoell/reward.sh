@@ -1,0 +1,16 @@
+{
+  "name": "monitor-gym",
+  "module": "monitor_gym",
+  "title": "MonitorGym",
+  "summary": "Diagnose straggler nodes, NCCL distributed failures, and GPU VRAM leaks or stalled jobs from cluster logs and telemetry.",
+  "resource_tier": "cpu_container",
+  "base_image": "ghcr.io/naiss-se/reward-sh-linux:v1",
+  "families": [
+    "diagnose_straggler_node",
+    "diagnose_nccl_failure",
+    "detect_oom_and_leak"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "diagnostic_exact_accuracy",
+  "tags": ["monitoring", "diagnosis", "nccl", "telemetry", "networking", "cpu"]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "build-gym",
+  "module": "build_gym",
+  "title": "BuildGym",
+  "summary": "Fix container Dockerfiles for HPC/rootless compliance, repair broken cluster-tool unit tests, and optimize slow Python preprocessing hot loops.",
+  "resource_tier": "cpu_container",
+  "base_image": "ghcr.io/naiss-se/reward-sh-linux:v1",
+  "families": [
+    "fix_containerfile",
+    "fix_unit_tests",
+    "optimize_python_hotloop"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "build_and_runtime_efficiency",
+  "tags": ["build", "containers", "dockerfile", "testing", "performance", "cpu"]
+}

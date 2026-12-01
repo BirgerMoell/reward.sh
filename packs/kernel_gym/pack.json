@@ -1,0 +1,19 @@
+{
+  "name": "kernel-gym",
+  "module": "kernel_gym",
+  "title": "KernelGym",
+  "summary": "Write fast GPU/CPU kernels (MatMul, RMSNorm, Softmax, SwiGLU, Cross-Entropy, RoPE) for tinygrad, Triton, CUDA, or PyTorch with baseline-normalized speedup rewards.",
+  "resource_tier": "gpu_exclusive",
+  "base_image": "ghcr.io/naiss-se/reward-sh-gpu:v1",
+  "families": [
+    "tiled_matmul",
+    "fused_rmsnorm",
+    "fused_softmax",
+    "fused_swiglu",
+    "fused_cross_entropy",
+    "fused_rope"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "baseline_normalized_speedup",
+  "tags": ["kernels", "gpu", "tinygrad", "triton", "cuda", "matmul", "rope", "optimization"]
+}

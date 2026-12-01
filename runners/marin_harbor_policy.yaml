@@ -1,0 +1,39 @@
+# Marin / Harbor rollout & evaluation policy template for reward.sh
+# See Marin docs: docs/harbor-integration.md
+#
+# Launch example:
+#   uv run python -m experiments.evaluation.cli launch \
+#     --model qwen3-8b \
+#     --harbor-config runners/marin_harbor_policy.yaml \
+#     --limit 10 --dry-run
+
+dataset:
+  name: naiss-se/reward-sh
+  configs:
+    - recovery-gym
+    - slurm-gym
+    - data-gym
+    - monitor-gym
+    - training-gym
+    - inference-gym
+    - build-gym
+    - kernel-gym
+  split: eval
+
+environment:
+  # Use `local` (Shellbox bubblewrap + delegated cgroups) or `daytona` (snapshot mode).
+  type: local
+  network_policy:
+    mode: none
+  image_build: snapshot
+
+verifier:
+  reward_type: continuous
+  reward_file: /logs/verifier/reward.txt
+  metrics_file: /logs/verifier/metrics.json
+
+routing:
+  # Route cheap packs to CPU workers; reserve exclusive GPUs for kernel-gym.
+  cpu_container: cpu_worker_pool
+  simulator: cpu_worker_pool
+  gpu_exclusive: gpu_exclusive_pool

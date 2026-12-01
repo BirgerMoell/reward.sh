@@ -1,0 +1,16 @@
+{
+  "name": "training-gym",
+  "module": "training_gym",
+  "title": "TrainingGym",
+  "summary": "Plan 3D parallelism (TP/PP/DP) under VRAM limits, tune micro-batch and gradient accumulation, and recover unstable LLM training runs.",
+  "resource_tier": "simulator",
+  "base_image": "ghcr.io/naiss-se/reward-sh-sim:v1",
+  "families": [
+    "plan_parallelism",
+    "tune_batch_and_accum",
+    "fix_training_instability"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "throughput_and_stability_score",
+  "tags": ["training", "parallelism", "megatron", "fsdp", "stability", "simulator", "cpu"]
+}

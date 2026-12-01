@@ -1,0 +1,16 @@
+{
+  "name": "inference-gym",
+  "module": "inference_gym",
+  "title": "InferenceGym",
+  "summary": "Optimize LLM serving: KV-cache concurrency sizing, latency-aware replica routing, and quality-constrained quantization selection.",
+  "resource_tier": "simulator",
+  "base_image": "ghcr.io/naiss-se/reward-sh-sim:v1",
+  "families": [
+    "kv_cache_sizing",
+    "replica_routing",
+    "quantization_select"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "serving_throughput_and_sla_score",
+  "tags": ["inference", "serving", "kv-cache", "quantization", "vllm", "simulator", "cpu"]
+}

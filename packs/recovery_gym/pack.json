@@ -1,0 +1,18 @@
+{
+  "name": "recovery-gym",
+  "module": "recovery_gym",
+  "title": "RecoveryGym",
+  "summary": "Repair broken cluster environments, symlinks, full scratch disks, dependency conflicts, and stale lockfiles without losing protected data.",
+  "resource_tier": "cpu_container",
+  "base_image": "ghcr.io/naiss-se/reward-sh-linux:v1",
+  "families": [
+    "broken_env_vars",
+    "broken_symlinks",
+    "disk_cleanup",
+    "fix_dependency_conflict",
+    "cleanup_orphaned_locks"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "recovery_and_preservation_score",
+  "tags": ["cluster", "recovery", "linux", "filesystem", "dependencies", "cpu"]
+}

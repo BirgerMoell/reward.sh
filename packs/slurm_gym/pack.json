@@ -1,0 +1,17 @@
+{
+  "name": "slurm-gym",
+  "module": "slurm_gym",
+  "title": "SlurmGym",
+  "summary": "Fix Slurm job scripts and job arrays, recover preempted workloads under budget, and schedule GPU jobs to minimize makespan.",
+  "resource_tier": "simulator",
+  "base_image": "ghcr.io/naiss-se/reward-sh-sim:v1",
+  "families": [
+    "fix_sbatch",
+    "schedule_makespan",
+    "fix_job_array",
+    "recover_preempted_jobs"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "makespan_and_resource_efficiency",
+  "tags": ["slurm", "hpc", "scheduling", "job-arrays", "preemption", "simulator", "cpu"]
+}

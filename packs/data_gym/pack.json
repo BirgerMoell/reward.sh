@@ -1,0 +1,16 @@
+{
+  "name": "data-gym",
+  "module": "data_gym",
+  "title": "DataGym",
+  "summary": "Consolidate small files for parallel filesystems, deduplicate noisy corpora, and detect corrupted dataset shards with strict data integrity gates.",
+  "resource_tier": "cpu_container",
+  "base_image": "ghcr.io/naiss-se/reward-sh-linux:v1",
+  "families": [
+    "consolidate_small_files",
+    "deduplicate_jsonl",
+    "detect_corrupted_shards"
+  ],
+  "difficulty_levels": [1, 2, 3],
+  "reward_metric": "data_integrity_and_storage_efficiency",
+  "tags": ["data", "storage", "filesystem", "deduplication", "cpu"]
+}
