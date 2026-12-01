@@ -64,7 +64,8 @@ Running `tools/export_hf.py` materializes any pack into standard Harbor tasks an
 
 - `tests/` and `hidden_spec.json` are injected **only after** the agent finishes its episode.
 - Network access is disabled (`network = "none"`) inside the sandbox (Landlock + seccomp on Berzelius/Apptainer, bubblewrap in Shellbox local, network-isolated Daytona sandboxes).
-- For `gpu_exclusive` kernel tasks, the agent writes candidate kernel code only; a separate host-side harness with exclusive GPU access compiles, validates against randomized hidden shapes/dtypes, flushes L2 cache, and measures median latency over warmed-up runs.
+- For `gpu_exclusive` kernel tasks, the agent writes candidate kernel code only; a separate host-side harness with exclusive GPU access compiles, validates against randomized hidden shapes/dtypes using peak-scaled tolerance (`atol = max(atol, rtol * max(|ref|))`), flushes L2 cache, and measures median latency over warmed-up runs.
+- For `tinygrad` pure-`UOp` / `.uir` kernel builders (`build_uop`, matching `tinygrad/slopkernels`), the verifier enforces an **AST purity boundary** forbidding `Tensor`, `Buffer`, `Device`, `getenv`, `nn`, and `.realize()` / `.numpy()` / `.item()` calls.
 
 ## 6. Contributing an External Pack (e.g. tinygrad kernels)
 

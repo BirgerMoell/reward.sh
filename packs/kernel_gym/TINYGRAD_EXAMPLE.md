@@ -1,40 +1,39 @@
-# Contributing `tinygrad` (or Triton / CUDA) Kernel Packs to `reward.sh`
+# Contributing `tinygrad` (`slopkernels` / UIR), Triton, or CUDA Kernel Packs to `reward.sh`
 
-`reward.sh` is designed so framework maintainers (e.g. tiny corp / `tinygrad`) can contribute fast-kernel RL environments to open post-training runs (Marin, SkyRL, Harbor) without touching training infrastructure.
+`reward.sh` aligns directly with `tinygrad`'s `slopkernels` architecture (see [tinygrad/tinygrad#19665](https://github.com/tinygrad/tinygrad/pull/19665)) so framework maintainers can contribute fast-kernel RL environments to open post-training runs (Marin, SkyRL, Harbor) without touching training infrastructure.
 
-## 1. Candidate Kernel Contract (`kernel.py`)
+## 1. Pure `UOp` / `.uir` AST Purity Boundary (Anti-Reward-Hacking)
 
-`packs/kernel_gym/verify.py` supports three backends via `REWARD_SH_BACKEND=auto|cuda|tinygrad|cpu`:
+When a `kernel.py` candidate exports `build_uop` (a pure `UOp` builder emitting templated `.uir`, matching `slopkernels`), `packs/kernel_gym/verify.py` enforces an **AST purity gate** before execution:
 
-- **tinygrad:** export `forward_tinygrad(...)` (or `forward(...)` when `REWARD_SH_BACKEND=tinygrad`). The grader calls `.realize()` and `Device[Device.DEFAULT].synchronize()` on both the hidden reference and your candidate.
-- **PyTorch / Triton / CUDA:** export `forward_torch(...)`. The grader uses `torch.cuda.Event(enable_timing=True)` with a 64 MB L2 cache flush before each timed iteration.
+- **Forbidden names / imports:** `Tensor`, `Buffer`, `Device`, `getenv`, `nn`
+- **Forbidden attribute calls:** `.realize()`, `.numpy()`, `.item()`
 
-### Minimal `tinygrad` Candidate Example (RMSNorm)
+This prevents an RL agent from sneaking Python/NumPy fallbacks, caching tricks, or environment-variable hacks into a kernel builder.
 
-```python
-from tinygrad import Tensor, TinyJit
+## 2. Scale-Aware Numerical Tolerance
 
-@TinyJit
-def forward_tinygrad(x: Tensor, weight: Tensor, eps: float = 1e-6) -> Tensor:
-    # Example: fused rsqrt + mul, or custom UOp / schedule rewrite
-    return (x * (x.square().mean(axis=-1, keepdim=True) + eps).rsqrt() * weight).realize()
-```
-
-### Minimal Triton Candidate Example (RMSNorm)
+Following `slopkernels/test/test_slopkernels.py`, numerical correctness uses peak-scaled `atol`:
 
 ```python
-import torch
-import triton
-import triton.language as tl
-
-# Define @triton.jit kernel and expose forward_torch(x, weight, eps)
-def forward_torch(x: torch.Tensor, weight: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
-    ...
+eff_atol = max(atol, rtol * max_abs(ref))
 ```
 
-## 2. Host-Side Isolated Grading (Anti-Reward-Hacking)
+This avoids false rejections on quantized (`Q8_0`, `Q4_K`, `MXFP4`) and low-precision reductions while remaining strict on relative accuracy.
 
-On a GPU worker (e.g. Berzelius A100/H100 or tinybox), run grading **outside** the agent's container via `runners/gpu_bench_daemon.py`:
+## 3. Supported Workloads in `kernel-gym`
+
+`kernel-gym` ships 9 procedural families covering the real inference/training bottlenecks on AMD (RDNA3/RDNA4/CDNA) and NVIDIA GPUs:
+
+- `tiled_matmul` — Matrix multiplication
+- `quant_gemv_q8` — Block-wise Q8_0 quantized GEMV (32-element int8 blocks)
+- `causal_sdpa` — Causal Scaled Dot-Product / Flash Attention
+- `gated_deltanet` — Gated DeltaNet (GDN) recurrent state update
+- `fused_rmsnorm`, `fused_softmax`, `fused_swiglu`, `fused_cross_entropy`, `fused_rope`
+
+## 4. Host-Side Isolated Grading
+
+On a GPU worker (e.g. NAISS Berzelius or tinybox), grade candidates outside the agent container via `runners/gpu_bench_daemon.py`:
 
 ```bash
 python3 runners/gpu_bench_daemon.py \
@@ -45,11 +44,3 @@ python3 runners/gpu_bench_daemon.py \
   --gpu 0 \
   --backend tinygrad
 ```
-
-This acquires an exclusive `flock` on GPU 0, copies only `kernel.py` into a clean directory, validates against hidden randomized shapes/dtypes, benchmarks median latency against the hidden baseline on the same device, and writes `reward.txt` (`0.0` if incorrect, `0.2 -> 1.0` log-speedup if correct) + `metrics.json`.
-
-## 3. Contributing a New Kernel Pack
-
-1. Create `packs/tinygrad_kernels/` with `pack.json`, `gen.py`, `oracle.py`, `verify.py`.
-2. Run `python3 tools/selftest.py tinygrad_kernels`.
-3. Open a PR or publish directly to Hugging Face with tags `rl-environment`, `harbor`, `verifiable-rewards` and link into the `naiss-se` collection.

@@ -104,11 +104,11 @@ def build_site() -> None:
     passing solutions earn <code>0.2 -&gt; 1.0</code> based on same-device, baseline-normalized efficiency.
   </p>
 
-  <h2>fast kernels (tinygrad, triton, cuda)</h2>
+  <h2>fast kernels (tinygrad / uir, triton, cuda)</h2>
   <ul>
-    <li><code>packs/kernel_gym/verify.py</code> supports <code>tinygrad</code> (<code>forward_tinygrad</code> + <code>Device.synchronize()</code>), PyTorch/Triton/CUDA (<code>torch.cuda.Event</code> + 64 MB L2 flush), and CPU fallback for CI.</li>
-    <li><code>runners/gpu_bench_daemon.py</code> runs outside the agent container with an exclusive per-GPU <code>flock</code>, hidden shapes, and overflow tests.</li>
-    <li>to contribute a kernel pack to open post-training runs, implement 4 files and pass <code>tools/selftest.py</code>.</li>
+    <li>9 kernel families: <code>tiled_matmul</code>, <code>quant_gemv_q8</code> (Q8_0), <code>causal_sdpa</code>, <code>gated_deltanet</code> (GDN), <code>fused_rmsnorm</code>, <code>fused_softmax</code>, <code>fused_swiglu</code>, <code>fused_cross_entropy</code>, <code>fused_rope</code>.</li>
+    <li>pure-<code>UOp</code> / <code>.uir</code> AST purity boundary (matching <code>tinygrad/slopkernels</code>) + peak-scaled <code>atol</code> tolerance.</li>
+    <li><code>runners/gpu_bench_daemon.py</code> grades outside the agent container with an exclusive per-GPU <code>flock</code> and hidden shapes.</li>
   </ul>
 
   <h2>packs</h2>

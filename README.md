@@ -32,7 +32,7 @@ Every task uses a **two-stage gated natural reward**:
 
 ---
 
-## Environment Packs (8 Packs · 30 Procedural Families · 4,050 Exported Tasks)
+## Environment Packs (8 Packs · 33 Procedural Families · 4,455 Exported Tasks)
 
 Tasks are grouped by **`resource_tier`** so cheap CPU containers and discrete-event simulators never hold GPU allocations:
 
@@ -45,7 +45,7 @@ Tasks are grouped by **`resource_tier`** so cheap CPU containers and discrete-ev
 | **`training-gym`** | `simulator` | 3 | Plan optimal 3D parallelism (`TP`/`PP`/`DP` + activation checkpointing) under VRAM limits, tune micro-batch & gradient accumulation, and recover unstable/NaN training runs. |
 | **`inference-gym`** | `simulator` | 3 | Size KV-cache concurrency (`max_num_seqs`), route requests across heterogeneous replicas to minimize tail latency, and pick quality-constrained quantization. |
 | **`build-gym`** | `cpu_container` | 3 | Fix Dockerfiles for HPC digest pinning, layer caching & rootless security, repair broken Slurm utility unit tests, and optimize O(N²) Python preprocessing loops. |
-| **`kernel-gym`** | `gpu_exclusive` | 6 | Write faster kernels (`tiled_matmul`, `fused_rmsnorm`, `fused_softmax`, `fused_swiglu`, `fused_cross_entropy`, `fused_rope`) for **tinygrad**, **Triton**, **CUDA**, or **PyTorch**. |
+| **`kernel-gym`** | `gpu_exclusive` | 9 | Write faster kernels (`tiled_matmul`, `quant_gemv_q8`, `causal_sdpa`, `gated_deltanet`, `fused_rmsnorm`, `fused_softmax`, `fused_swiglu`, `fused_cross_entropy`, `fused_rope`) for **tinygrad / UIR**, **Triton**, **CUDA**, or **PyTorch** with AST purity checks and peak-scaled `atol`. |
 
 ---
 
